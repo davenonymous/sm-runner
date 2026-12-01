@@ -123,7 +123,7 @@ statically.
 | `packages/runner/standin/` | The stand-in game binaries of the sandbox. |
 | `packages/runner/public/smrunner_host.h` | The interface for smrunner's own extensions. |
 | `packages/steamworks/` | The SteamWorks stand-in. |
-| `packages/logic/AMBuilder`, `packages/topmenus/AMBuilder` | SourceMod's logic library and Top Menus extension, from SourceMod's sources. |
+| `packages/logic/AMBuilder` | SourceMod's logic library, from SourceMod's sources. The stock extensions (Regex, GeoIP, SQLite, Client Preferences, Top Menus) are copied unchanged from SourceMod's release package. |
 | `packages/patches/` | The SourcePawn patches. |
 | `packages/vcpkg/` | The stand-in's libraries: manifest and triplets. |
 | `scripting/include/` | `smrunner.inc` and `smrunner-steamworks.inc`. |
@@ -132,6 +132,7 @@ statically.
 | `setup/` | The setup action: `action.yml`, `install.sh` (shared with the test action) and `sourcemod.env`, the pinned SourceMod package. |
 | `test/` | The test action: `action.yml` and `run.py`, which plans, compiles, runs and reports. |
 | `.github/workflows/ci.yml` | The build, the tests, the actions' test and the release. |
+| `licenses/third-party/` | The licenses of PCRE and libmaxminddb, which the stock Regex and GeoIP extensions contain. |
 
 ## smrunner's own tests
 
@@ -147,6 +148,8 @@ statically.
 | `tests/selftest/test_menus.sp` (with `menu_target.sp`) | menus, panels, votes, drawn menus |
 | `tests/selftest/test_usermessages.sp` | user messages |
 | `tests/selftest/test_topmenus.sp` | Top Menus with the stock adminmenu |
+| `tests/selftest/test_stock_extensions.sp` | Regex, GeoIP, SQLite and Client Preferences |
+| `tests/selftest/test_without_extension.sp` | `--without-extension`, and the error for an unknown name |
 | `tests/selftest/test_cvars.sp` | cvars from the command line |
 | `tests/selftest/test_steamworks*.sp` (with `steamworks_target.sp`) | the SteamWorks stand-in: with and without a mapping file, passthrough and record mode against `tests/http_server.py`, replay |
 | `tests/selftest/expected_failures.sp` | tests that must each fail with their own message |

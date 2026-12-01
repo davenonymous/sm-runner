@@ -33,6 +33,7 @@ struct Options {
 	std::vector<std::string> testPlugins;              // test and list mode: the plugins whose tests run
 	std::vector<std::string> extensionDirs;
 	std::vector<std::string> extensionFiles;
+	std::vector<std::string> withoutExtensions;        // stock extension names the sandboxes leave out
 	std::vector<std::pair<std::string, std::string>> files;     // source, destination below tf/
 	std::vector<std::pair<std::string, std::string>> cvars;
 	std::vector<std::pair<std::string, std::string>> coreConfig;

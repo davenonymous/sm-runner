@@ -17,12 +17,16 @@
 
 namespace smrunner {
 
-// The runner's install folder.
+// The runner's install folder, and the stock extensions of lib/<arch>/extensions/
+// that every sandbox gets.
 struct Install {
 	std::string home;
+	std::vector<std::string> stockExtensions;   // .ext.so paths, the left out ones removed
 	std::string libDir() const;
 	std::string shareDir() const { return home + "/share"; }
-	static Install Locate(const std::string& override);
+	// Fails loud when the stock extension folder cannot be read or
+	// withoutExtensions names an extension that is not in it.
+	static Install Locate(const std::string& override, const std::vector<std::string>& withoutExtensions);
 };
 
 class Server {

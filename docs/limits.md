@@ -34,7 +34,10 @@ them.
 ## Extensions
 
 Extensions that need neither the engine nor SourceMod's game-side interfaces load as they are,
-for example SMJansson. These do **not** load: SDKTools, SDKHooks, TF2 Tools, DHooks, the real
+for example SMJansson. smrunner ships SourceMod 1.12's Regex, GeoIP, SQLite, Client Preferences and
+Top Menus extensions unchanged, and every sandbox has them (see
+[Extensions and stock plugins](simulated-server.md#extensions-and-stock-plugins)). These do
+**not** load: SDKTools, SDKHooks, TF2 Tools, DHooks, the real
 SteamWorks, and every other extension that needs the engine. Metamod:Source plugins do not load
 either.
 
@@ -45,6 +48,17 @@ the include), and let the test plugin provide the few natives the plugin calls w
 `CreateNative` in its `AskPluginLoad2`. An example is in
 [Hooks and mocks](hooks-and-mocks.md#providing-a-native-nobody-provides). For SteamWorks, use the
 [stand-in](steamworks.md).
+
+The stock extensions differ from a server in two points:
+
+- **`SQLite_UseDatabase` and `SQL_ConnectCustom` fail** with `Invalid KeyValues handle`, because
+  extensions cannot read smrunner's KeyValues handles. Connect by a name of `databases.cfg`
+  instead (`SQL_Connect`, `Database.Connect`), for example `storage-local`, or add your own entry
+  with `--file`.
+- **Threaded database work runs in real time.** `Database.Connect`, `SQL_TQuery`, transactions and
+  Client Preferences' cookie loading finish on SourceMod's database thread, after an unknown
+  number of frames. Wait for them with `Runner.WaitUntil`, as in
+  [Extensions and stock plugins](simulated-server.md#extensions-and-stock-plugins).
 
 ## Chat and chat triggers
 

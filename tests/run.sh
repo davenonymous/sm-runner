@@ -69,6 +69,18 @@ suite "${selftest}/test_usermessages.smx"
 suite "${selftest}/test_cvars.smx" \
 	--cvar smrunner_test_limit=42 --cvar smrunner_test_greeting=hi --cvar sm_maphistory_size=3
 suite "${selftest}/test_topmenus.smx" --plugin adminmenu
+suite "${selftest}/test_stock_extensions.smx"
+suite "${selftest}/test_without_extension.smx" --without-extension regex
+# A name that is not a stock extension stops the runner.
+echo "--- --without-extension of an unknown name"
+if output="$("${runner}" test "${selftest}/test_without_extension.smx" --without-extension regx 2>&1)"; then
+	echo "--without-extension regx did not fail" >&2
+	exit 1
+fi
+if ! echo "${output}" | grep -qF -- '--without-extension regx: no such stock extension'; then
+	echo "--without-extension regx was not named: ${output}" >&2
+	exit 1
+fi
 
 # The SteamWorks stand-in: with the mapping file of sources/, and without one.
 suite "${selftest}/test_steamworks.smx" --plugin "${selftest}/steamworks_target.smx" \

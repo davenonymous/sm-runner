@@ -88,6 +88,7 @@ It sets these environment variables for the later steps:
 | `include-paths` | | Further include folders for compiling. |
 | `extensions` | | Folders for `--extensions`. |
 | `extension` | | Files for `--extension`. |
+| `without-extensions` | | Stock extensions to leave out, for `--without-extension`, for example `regex`. |
 | `cvars` | | `NAME=VALUE` for `--cvar`. |
 | `files` | | `SRC=DEST` for `--file`. |
 | `core` | | `KEY=VALUE` for `--core`. |

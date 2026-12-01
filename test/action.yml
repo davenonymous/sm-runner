@@ -36,6 +36,9 @@ inputs:
   extension:
     description: Extension files for --extension, one per line.
     default: ''
+  without-extensions:
+    description: Stock extensions to leave out (--without-extension), one name per line, for example regex.
+    default: ''
   cvars:
     description: NAME=VALUE for --cvar, one per line.
     default: ''
@@ -111,6 +114,7 @@ runs:
         INPUT_INCLUDE_PATHS: ${{ inputs.include-paths }}
         INPUT_EXTENSIONS: ${{ inputs.extensions }}
         INPUT_EXTENSION: ${{ inputs.extension }}
+        INPUT_WITHOUT_EXTENSIONS: ${{ inputs.without-extensions }}
         INPUT_CVARS: ${{ inputs.cvars }}
         INPUT_FILES: ${{ inputs.files }}
         INPUT_CORE: ${{ inputs.core }}

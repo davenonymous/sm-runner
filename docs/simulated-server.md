@@ -135,7 +135,30 @@ server in a few points:
 - **Extensions** that need neither the engine nor SourceMod's game-side interfaces load as they are,
   for example SMJansson. They load from the sandbox when a plugin requires them, as on a server.
   See [Limits](limits.md#extensions) for those that do not.
-- **Top Menus**, built from the same SourceMod sources, is in every sandbox.
+- **Stock extensions** of the SourceMod 1.12.0.7263 release are in every sandbox, unchanged:
+  Regex (`regex`), GeoIP (`geoip`, with the release's GeoLite2 database), SQLite (`dbi.sqlite`),
+  Client Preferences (`clientprefs`) and Top Menus (`topmenus`). An extension of the same file
+  name given with `--extensions` or `--extension` takes the stock one's place, and
+  `--without-extension NAME` leaves one out. See
+  [Command line](command-line.md#server-options) and [Limits](limits.md#extensions).
+
+  Client Preferences loads a client's cookies on SourceMod's database thread, in real time, so a
+  test waits for them:
+
+  ```sourcepawn
+  #include <clientprefs>
+
+  bool AreCookiesCached(any client) {
+  	return AreClientCookiesCached(client);
+  }
+
+  public void Test_ColorIsSaved() {
+  	Cookie color = new Cookie("color", "the chosen color", CookieAccess_Public);
+  	int alice = Runner.ConnectClient("alice");
+  	Assert.True(Runner.WaitUntil(AreCookiesCached, 5.0, alice), "alice's cookies were cached");
+  	color.Set(alice, "blue");
+  }
+  ```
 - **SteamWorks** has a stand-in. See [SteamWorks](steamworks.md).
 - **Stock plugins** of SourceMod 1.12 load by name with `--plugin`, for example
   `--plugin adminmenu`. See [Command line](command-line.md#server-options).

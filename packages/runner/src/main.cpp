@@ -50,14 +50,9 @@ int main(int argc, char** argv) {
 	Options options = ParseOptions(argc, argv);
 	SetVerbosity(options.verbosity);
 	SetColorMode(options.color);
-	Install install = Install::Locate(options.home);
-	switch (options.mode) {
-		case Mode::Run:
-			return RunMode(options, install);
-		case Mode::List:
-			return ListTests(options);
-		case Mode::Test:
-			return RunTests(options, install);
+	if (options.mode == Mode::List) {
+		return ListTests(options);
 	}
-	return 2;
+	Install install = Install::Locate(options.home, options.withoutExtensions);
+	return options.mode == Mode::Run ? RunMode(options, install) : RunTests(options, install);
 }

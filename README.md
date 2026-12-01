@@ -58,8 +58,9 @@ test_greeter.smx
 - **Breakpoints.** Stop a plugin at a line or a function and read or change its local and global
   variables. See [Breakpoints and plugin variables](docs/breakpoints.md).
 - **Extensions.** Extensions that need neither the engine nor SourceMod's game-side interfaces
-  load as they are (for example SMJansson). SourceMod's Top Menus and stock plugins ship with
-  smrunner. See [Limits](docs/limits.md#extensions).
+  load as they are (for example SMJansson). SourceMod's Regex, GeoIP, SQLite, Client Preferences
+  and Top Menus extensions and its stock plugins ship with smrunner. See
+  [Limits](docs/limits.md#extensions).
 - **SteamWorks stand-in.** A replacement for the SteamWorks extension fakes HTTP requests and Steam
   state, with optional passthrough to real servers, and record and replay. See
   [SteamWorks](docs/steamworks.md).
@@ -103,7 +104,8 @@ The archive unpacks into a single `smrunner/` folder:
 | `share/include/smrunner.inc` | The test API. |
 | `share/include/smrunner-steamworks.inc` | The test API of the SteamWorks stand-in. |
 | `share/sourcemod/` | SourceMod 1.12's configs, gamedata, translations and stock plugins. |
-| `lib/x86/`, `lib/x64/` | SourceMod's logic library, the VM and the bundled extensions. |
+| `lib/x86/`, `lib/x64/` | SourceMod's logic library, the VM and the SteamWorks stand-in. |
+| `lib/x86/extensions/`, `lib/x64/extensions/` | SourceMod's stock extensions that every sandbox gets. |
 | `licenses/` | The licenses of smrunner and everything it ships. |
 
 The runners find the other folders relative to `bin/`, so you can move the whole folder as one.

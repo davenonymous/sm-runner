@@ -6,8 +6,9 @@
 //       SourceMod release the runner ships (share/sourcemod/), copied so
 //       that plugins and tests may change them,
 //   <root>/tf/addons/sourcemod/extensions/  links to the given extensions and
-//       SourceMod's Top Menus extension (lib/<arch>/), unless one is given,
-//       and with --steamworks the SteamWorks stand-in (lib/<arch>/),
+//       the stock extensions (lib/<arch>/extensions/), each unless one of
+//       its name is given, and with --steamworks the SteamWorks stand-in
+//       (lib/<arch>/),
 //   <root>/tf/addons/sourcemod/plugins/     links to the given plugins, a bare
 //       name being one of SourceMod's stock plugins (share/sourcemod/plugins/),
 //   <root>/tf/addons/sourcemod/{data,logs},
@@ -66,6 +67,7 @@ struct SandboxSpec {
 	SandboxRoot root;
 	std::vector<std::string> extensionDirs;     // laid out like extensions/ (with x64/)
 	std::vector<std::string> extensionFiles;    // single .ext.so files
+	std::vector<std::string> stockExtensions;   // .ext.so files of lib/<arch>/extensions/
 	bool steamworks = false;                    // the SteamWorks stand-in (lib/<arch>/)
 	std::vector<std::string> plugins;           // .smx files or stock plugin names, in load order
 	std::vector<std::pair<std::string, std::string>> files;   // source, destination below tf/

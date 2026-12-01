@@ -155,7 +155,7 @@ def server_options():
 	"""The smrunner options of the inputs, without test plugins, plugins and --junit."""
 	options = []
 	for name, flag in (("extensions", "--extensions"), ("extension", "--extension"),
-			("cvars", "--cvar"), ("files", "--file"), ("core", "--core")):
+			("without-extensions", "--without-extension"), ("cvars", "--cvar"), ("files", "--file"), ("core", "--core")):
 		for value in input_lines(name):
 			options += [flag, value]
 	if input_text("filter"):

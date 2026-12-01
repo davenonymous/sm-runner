@@ -6,7 +6,6 @@
 #                    flags SourceMod's AMBuildScript gives a library;
 #   smrunner         the runner: SourceMod's core side, mocked, around that
 #                    logic library and the SourcePawn VM (libsourcepawn.so);
-#   topmenus.ext     SourceMod's Top Menus extension, unchanged;
 #   SteamWorks.ext   the SteamWorks stand-in, with the vcpkg libraries of
 #                    --libs-path linked in.
 # The VM itself and zlib come from SourcePawn's own build (--sp-build).
@@ -82,6 +81,5 @@ class ProjectConfig(object):
 Project = ProjectConfig()
 
 builder.targets = builder.CloneableList(Project.all_targets)
-builder.Build(['packages/logic/AMBuilder', 'packages/runner/AMBuilder', 'packages/topmenus/AMBuilder',
-               'packages/steamworks/AMBuilder'],
+builder.Build(['packages/logic/AMBuilder', 'packages/runner/AMBuilder', 'packages/steamworks/AMBuilder'],
               {'Project': Project})

@@ -235,10 +235,12 @@ void Sandbox::AddExtensions(const SandboxSpec& spec) {
 		}
 		Link(spec.libDir + "/SteamWorks.ext.so", steamworks);
 	}
-	// SourceMod ships Top Menus; a given one takes its place.
-	std::string topMenus = ownFolder + "/topmenus.ext.so";
-	if (!PathExists(topMenus)) {
-		Link(spec.libDir + "/topmenus.ext.so", topMenus);
+	// SourceMod ships these; a given one of the same name takes its place.
+	for (const std::string& stock : spec.stockExtensions) {
+		std::string destination = ownFolder + "/" + BaseName(stock);
+		if (!PathExists(destination)) {
+			Link(stock, destination);
+		}
 	}
 }
 

@@ -58,6 +58,7 @@ These apply to both `run` and `test`.
 | `-p`, `--plugin FILE` | Loads a plugin, in the order given. In `run`, plugins can also be plain arguments. |
 | `-e`, `--extensions DIR` | Adds every extension in `DIR`. |
 | `-x`, `--extension FILE` | Adds one extension (`.ext.so`). |
+| `--without-extension NAME` | Leaves out one of the stock extensions. |
 | `-f`, `--file SRC=DEST` | Copies a file or folder into the game folder. |
 | `-c`, `--cvar NAME=VALUE` | Sets a cvar before SourceMod starts, or when it is created. |
 | `--core KEY=VALUE` | Sets an option of SourceMod's `core.cfg`. |
@@ -84,6 +85,12 @@ Details:
 - **`--extension FILE`** adds a single `.ext.so`, for example one you just built:
   `--extension build/myext.ext.so`. It goes into the folder of the running binary's
   architecture (`extensions/` for `smrunner`, `extensions/x64/` for `smrunner64`).
+- **`--without-extension NAME`** leaves a stock extension out of the sandbox, for example to test
+  how a plugin behaves without an optional extension. `NAME` is the file name without
+  `.ext.so`: `regex`, `geoip`, `dbi.sqlite`, `clientprefs` or `topmenus`. Repeatable. Any other
+  name stops smrunner with an error. An extension given with `--extensions` or `--extension`
+  is still added. See
+  [Extensions and stock plugins](simulated-server.md#extensions-and-stock-plugins).
 - **`--file SRC=DEST`**: `DEST` is relative to the game folder `tf/`. Examples:
   `--file my.cfg=cfg/my.cfg`, `--file admins.ini=addons/sourcemod/configs/admins_simple.ini`,
   `--file data/=addons/sourcemod/data/myplugin`.
@@ -224,7 +231,7 @@ For each run, and for each test, smrunner builds a server folder, the sandbox:
   tf/
     addons/sourcemod/
       configs/  gamedata/  translations/    SourceMod 1.12's files
-      extensions/  extensions/x64/          links to the given extensions
+      extensions/  extensions/x64/          links to the given and the stock extensions
       plugins/                              links to the given plugins
       data/  logs/
     cfg/

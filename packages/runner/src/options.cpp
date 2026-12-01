@@ -38,6 +38,9 @@ static const char kUsage[] =
 	"  -e, --extensions DIR     add every extension in DIR, laid out like\n"
 	"                           addons/sourcemod/extensions (x64/ for 64-bit)\n"
 	"  -x, --extension FILE     add one extension (.ext.so)\n"
+	"      --without-extension NAME  leave out a stock extension (regex,\n"
+	"                           geoip, dbi.sqlite, clientprefs, topmenus;\n"
+	"                           repeatable)\n"
 	"  -f, --file SRC=DEST      copy a file or folder to DEST, relative to the\n"
 	"                           game folder (tf/)\n"
 	"  -c, --cvar NAME=VALUE    set a cvar before SourceMod starts, or as soon\n"
@@ -152,6 +155,7 @@ Options ParseOptions(int argc, char** argv) {
 		{"--plugin", {true, [&](const std::string& v) { options.plugins.push_back(v); }}},
 		{"--extensions", {true, [&](const std::string& v) { options.extensionDirs.push_back(v); }}},
 		{"--extension", {true, [&](const std::string& v) { options.extensionFiles.push_back(v); }}},
+		{"--without-extension", {true, [&](const std::string& v) { options.withoutExtensions.push_back(v); }}},
 		{"--file", {true, [&](const std::string& v) { options.files.push_back(SplitPair("--file", v)); }}},
 		{"--cvar", {true, [&](const std::string& v) { options.cvars.push_back(SplitPair("--cvar", v)); }}},
 		{"--core", {true, [&](const std::string& v) { options.coreConfig.push_back(SplitPair("--core", v)); }}},

@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <utility>
 
@@ -26,9 +27,9 @@ std::string Install::libDir() const {
 #endif
 }
 
-Install Install::Locate(const std::string& override) {
+static std::string InstallHome(const std::string& override) {
 	if (!override.empty()) {
-		return Install{AbsolutePath(override)};
+		return AbsolutePath(override);
 	}
 	char exe[PATH_MAX];
 	ssize_t length = readlink("/proc/self/exe", exe, sizeof(exe) - 1);
@@ -38,7 +39,53 @@ Install Install::Locate(const std::string& override) {
 	exe[length] = '\0';
 	std::string bin = exe;
 	bin = bin.substr(0, bin.rfind('/'));
-	return Install{bin.substr(0, bin.rfind('/'))};
+	return bin.substr(0, bin.rfind('/'));
+}
+
+static const std::string kExtensionSuffix = ".ext.so";
+
+// The stock extensions of dir by name (the file name without .ext.so).
+static std::map<std::string, std::string> StockExtensionsIn(const std::string& dir) {
+	DIR* listing = opendir(dir.c_str());
+	if (!listing) {
+		Fatal("could not read the stock extension folder %s", dir.c_str());
+	}
+	std::map<std::string, std::string> extensions;
+	while (dirent* entry = readdir(listing)) {
+		std::string file = entry->d_name;
+		bool isExtension = file.size() > kExtensionSuffix.size() &&
+			file.compare(file.size() - kExtensionSuffix.size(), kExtensionSuffix.size(), kExtensionSuffix) == 0;
+		if (isExtension) {
+			extensions[file.substr(0, file.size() - kExtensionSuffix.size())] = dir + "/" + file;
+		}
+	}
+	closedir(listing);
+	return extensions;
+}
+
+static std::string JoinedNames(const std::map<std::string, std::string>& extensions) {
+	std::string names;
+	for (const auto& extension : extensions) {
+		names += (names.empty() ? "" : ", ") + extension.first;
+	}
+	return names;
+}
+
+Install Install::Locate(const std::string& override, const std::vector<std::string>& withoutExtensions) {
+	Install install{InstallHome(override)};
+	std::map<std::string, std::string> stock = StockExtensionsIn(install.libDir() + "/extensions");
+	std::map<std::string, std::string> kept = stock;
+	for (const std::string& name : withoutExtensions) {
+		if (stock.count(name) == 0) {
+			Fatal("--without-extension %s: no such stock extension (stock extensions: %s)", name.c_str(),
+			      JoinedNames(stock).c_str());
+		}
+		kept.erase(name);
+	}
+	for (const auto& extension : kept) {
+		install.stockExtensions.push_back(extension.second);
+	}
+	return install;
 }
 
 Server::Server(ServerSpec spec, const Install& install) : spec_(std::move(spec)), install_(install) {
@@ -48,6 +95,7 @@ Server::Server(ServerSpec spec, const Install& install) : spec_(std::move(spec))
 	sandbox.root = spec_.root;
 	sandbox.extensionDirs = spec_.extensionDirs;
 	sandbox.extensionFiles = spec_.extensionFiles;
+	sandbox.stockExtensions = install_.stockExtensions;
 	sandbox.steamworks = spec_.steamworks.enabled;
 	sandbox.plugins = spec_.plugins;
 	sandbox.files = spec_.files;
