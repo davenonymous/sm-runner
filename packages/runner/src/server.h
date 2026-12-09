@@ -53,6 +53,8 @@ class Server {
 	std::string ErrorLog() const;
 
  private:
+	void RefuseProvidedRealExtensions() const;
+
 	ServerSpec spec_;
 	Install install_;
 	std::unique_ptr<Sandbox> sandbox_;

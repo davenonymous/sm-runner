@@ -35,6 +35,7 @@
 #include "core/menus.h"
 #include "core/nextmap.h"
 #include "core/players.h"
+#include "core/provided_extensions.h"
 #include "core/sourcemod_api.h"
 #include "core/timers.h"
 #include "core/usermsgs.h"
@@ -773,6 +774,8 @@ void Core::Boot(const CoreOptions& options, Engine& engine) {
 	}
 	// Metamod's AllPluginsLoaded comes before the first map.
 	NotifyGlobalClasses([](SMGlobalClass* global) { global->OnSourceModGameInitialized(); });
+	// Before any plugin, so that none tries to load the real extension.
+	providedExtensions_ = std::make_unique<ProvidedExtensions>(options.providedExtensions);
 	Note("SourceMod started (game folder %s)", options.gameDir.c_str());
 }
 
@@ -884,6 +887,7 @@ void Core::LoadPlugins() {
 	if (!givenPluginsLoaded_) {
 		givenPluginsLoaded_ = true;
 		hidden = LoadGivenPluginsInOrder();
+		providedExtensions_->AddStandInNatives();
 	}
 	scripts->LoadAll(configPath, pluginsPath);
 	for (const std::string& plugin : hidden) {

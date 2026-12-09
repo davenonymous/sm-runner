@@ -34,6 +34,7 @@ class SourceModImpl;
 class CoreProviderImpl;
 class Debugger;
 class RunnerHost;
+class ProvidedExtensions;
 
 struct CoreOptions {
 	std::string libDir;       // holds sourcemod.logic.so and libsourcepawn.so
@@ -44,6 +45,7 @@ struct CoreOptions {
 	bool jit = true;
 	int watchdogSeconds = 0;  // 0: no watchdog
 	SteamWorksOptions steamworks;   // for the stand-in, through ISMRunnerHost; absolute folders
+	std::vector<std::string> providedExtensions;   // --provide-extension names
 };
 
 class Core {
@@ -160,6 +162,7 @@ class Core {
 	std::unique_ptr<SourceModImpl> sourcemod_;
 	std::unique_ptr<CoreProviderImpl> provider_;
 	std::unique_ptr<RunnerHost> runnerHost_;
+	std::unique_ptr<ProvidedExtensions> providedExtensions_;
 	void* vmLibrary_ = nullptr;
 	void (*setNativeBindingListener_)(NativeBindingListener listener) = nullptr;
 	void* logicLibrary_ = nullptr;

@@ -82,6 +82,29 @@ if ! echo "${output}" | grep -qF -- '--without-extension regx: no such stock ext
 	exit 1
 fi
 
+suite "${selftest}/test_provided_extension.smx" --plugin "${selftest}/provided_target.smx" \
+	--provide-extension sdktools
+# Without it, the plugin requiring SDKTools does not load; a provided name of
+# a real extension stops the runner.
+echo "--- --provide-extension refusals"
+if output="$("${runner}" run "${selftest}/provided_target.smx" --frames 1 2>&1)"; then
+	echo "provided_target.smx loaded without --provide-extension" >&2
+	exit 1
+fi
+if ! echo "${output}" | grep -qF -- 'Required extension "SDKTools"'; then
+	echo "provided_target.smx failed for another reason: ${output}" >&2
+	exit 1
+fi
+if output="$("${runner}" run "${selftest}/provided_target.smx" --provide-extension sdktools --provide-extension regex \
+	--frames 1 2>&1)"; then
+	echo "--provide-extension regex did not fail" >&2
+	exit 1
+fi
+if ! echo "${output}" | grep -qF -- '--provide-extension regex: the server has the real extension regex.ext.so'; then
+	echo "--provide-extension regex was not named: ${output}" >&2
+	exit 1
+fi
+
 # The SteamWorks stand-in: with the mapping file of sources/, and without one.
 suite "${selftest}/test_steamworks.smx" --plugin "${selftest}/steamworks_target.smx" \
 	--steamworks "sources/${selftest}/steamworks"

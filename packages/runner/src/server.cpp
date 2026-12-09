@@ -100,6 +100,7 @@ Server::Server(ServerSpec spec, const Install& install) : spec_(std::move(spec))
 	sandbox.plugins = spec_.plugins;
 	sandbox.files = spec_.files;
 	sandbox_ = std::make_unique<Sandbox>(sandbox);
+	RefuseProvidedRealExtensions();
 	if (spec_.root.IsKept()) {
 		Warn("the server folder is kept in %s", sandbox_->Root().c_str());
 	}
@@ -123,6 +124,22 @@ Server::Server(ServerSpec spec, const Install& install) : spec_(std::move(spec))
 	}
 }
 
+// A provided extension would hide a real one of the same file, which then
+// never loads.
+void Server::RefuseProvidedRealExtensions() const {
+#if defined(__x86_64__)
+	std::string extensions = sandbox_->SourceModDir() + "/extensions/x64";
+#else
+	std::string extensions = sandbox_->SourceModDir() + "/extensions";
+#endif
+	for (const std::string& name : spec_.providedExtensions) {
+		if (PathExists(extensions + "/" + name + kExtensionSuffix)) {
+			Fatal("--provide-extension %s: the server has the real extension %s%s", name.c_str(), name.c_str(),
+			      kExtensionSuffix.c_str());
+		}
+	}
+}
+
 Server::~Server() {
 	Stop();
 }
@@ -137,6 +154,7 @@ void Server::Start(TestSession& session) {
 	core.plugins = sandbox_->PluginNames();
 	core.jit = spec_.jit;
 	core.steamworks = spec_.steamworks;
+	core.providedExtensions = spec_.providedExtensions;
 	Core& sourcemod = Core::Get();
 	sourcemod.Boot(core, *engine_);
 	session_ = &session;

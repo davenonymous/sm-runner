@@ -59,6 +59,7 @@ These apply to both `run` and `test`.
 | `-e`, `--extensions DIR` | Adds every extension in `DIR`. |
 | `-x`, `--extension FILE` | Adds one extension (`.ext.so`). |
 | `--without-extension NAME` | Leaves out one of the stock extensions. |
+| `--provide-extension NAME` | Stands in for the extension `NAME.ext`, so that plugins requiring it load. |
 | `-f`, `--file SRC=DEST` | Copies a file or folder into the game folder. |
 | `-c`, `--cvar NAME=VALUE` | Sets a cvar before SourceMod starts, or when it is created. |
 | `--core KEY=VALUE` | Sets an option of SourceMod's `core.cfg`. |
@@ -91,6 +92,12 @@ Details:
   name stops smrunner with an error. An extension given with `--extensions` or `--extension`
   is still added. See
   [Extensions and stock plugins](simulated-server.md#extensions-and-stock-plugins).
+- **`--provide-extension NAME`** stands in for an extension that smrunner cannot load, such as
+  SDKTools, so that a plugin that requires it loads as it was compiled: `--provide-extension
+  sdktools`. `NAME` is the file name without `.ext.so`. Repeatable. The natives the plugin uses
+  from it throw when called, unless the test plugin creates them with `CreateNative` or mocks
+  them. A real extension of that name in the sandbox stops smrunner with an error. See
+  [Providing an extension nobody can load](hooks-and-mocks.md#providing-an-extension-nobody-can-load).
 - **`--file SRC=DEST`**: `DEST` is relative to the game folder `tf/`. Examples:
   `--file my.cfg=cfg/my.cfg`, `--file admins.ini=addons/sourcemod/configs/admins_simple.ini`,
   `--file data/=addons/sourcemod/data/myplugin`.

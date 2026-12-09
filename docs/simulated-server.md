@@ -134,7 +134,9 @@ server in a few points:
 
 - **Extensions** that need neither the engine nor SourceMod's game-side interfaces load as they are,
   for example SMJansson. They load from the sandbox when a plugin requires them, as on a server.
-  See [Limits](limits.md#extensions) for those that do not.
+  See [Limits](limits.md#extensions) for those that do not. `--provide-extension NAME` stands in
+  for one that cannot load, so that plugins requiring it load (see
+  [Hooks and mocks](hooks-and-mocks.md#providing-an-extension-nobody-can-load)).
 - **Stock extensions** of the SourceMod 1.12.0.7263 release are in every sandbox, unchanged:
   Regex (`regex`), GeoIP (`geoip`, with the release's GeoLite2 database), SQLite (`dbi.sqlite`),
   Client Preferences (`clientprefs`) and Top Menus (`topmenus`). An extension of the same file

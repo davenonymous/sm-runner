@@ -59,8 +59,9 @@ test_greeter.smx
   variables. See [Breakpoints and plugin variables](docs/breakpoints.md).
 - **Extensions.** Extensions that need neither the engine nor SourceMod's game-side interfaces
   load as they are (for example SMJansson). SourceMod's Regex, GeoIP, SQLite, Client Preferences
-  and Top Menus extensions and its stock plugins ship with smrunner. See
-  [Limits](docs/limits.md#extensions).
+  and Top Menus extensions and its stock plugins ship with smrunner. `--provide-extension NAME`
+  stands in for one that cannot load, such as SDKTools, so that plugins requiring it load as
+  compiled. See [Limits](docs/limits.md#extensions).
 - **SteamWorks stand-in.** A replacement for the SteamWorks extension fakes HTTP requests and Steam
   state, with optional passthrough to real servers, and record and replay. See
   [SteamWorks](docs/steamworks.md).

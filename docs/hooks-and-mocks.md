@@ -14,6 +14,7 @@ it to replace it entirely.
 - [Removing a hook or mock](#removing-a-hook-or-mock)
 - [Installing mocks before the plugin starts](#installing-mocks-before-the-plugin-starts)
 - [Providing a native nobody provides](#providing-a-native-nobody-provides)
+- [Providing an extension nobody can load](#providing-an-extension-nobody-can-load)
 - [Rules and limits](#rules-and-limits)
 
 ## Hook or mock?
@@ -307,29 +308,50 @@ Natives created this way can be hooked and mocked like any other, so one test ca
 what they return.
 
 The same works for natives of an extension that does not load in smrunner, such as SDKTools,
-with one condition: the plugin under test must not *require* the extension. A plugin that
-includes `<sdktools>` normally requires it and then fails to load. Compile it with the extension
-optional:
+when the plugin under test uses it optionally (`#undef REQUIRE_EXTENSIONS` before the include).
+A plugin that *requires* the extension, as `#include <sdktools>` does, needs the extension
+provided (see the next section).
 
-```sourcepawn
-// eyes.sp
-#undef REQUIRE_EXTENSIONS
-#include <sdktools>
+## Providing an extension nobody can load
+
+A plugin that includes `<sdktools>` requires SDKTools, and SourceMod does not load it without the
+extension. `--provide-extension sdktools` stands in for the extension: SourceMod finds
+`sdktools.ext` running, and the plugin loads as it was compiled. Every native the plugin uses that
+nobody provides becomes a stand-in that throws when it is called:
+
+```
+provided.smx: Native "FindEntityByClassname" is a stand-in of smrunner for a provided extension: create it with CreateNative or mock it
 ```
 
+So a test provides the natives the plugin calls, with `CreateNative` in `AskPluginLoad2` or with
+a mock:
+
 ```sourcepawn
-// The test plugin provides the one SDKTools native eyes.sp calls.
+// eyes.sp requires SDKTools and calls GetClientEyeAngles and FindEntityByClassname.
+// smrunner test test_eyes.smx --plugin eyes.smx --provide-extension sdktools
+
 public APLRes AskPluginLoad2(Handle myself, bool late, char[] error, int err_max) {
 	CreateNative("GetClientEyeAngles", Native_GetClientEyeAngles);
 	return APLRes_Success;
 }
 
-any Native_GetClientEyeAngles(Handle plugin, int params) {
-	float angles[3] = {12.0, 0.0, 0.0};
-	SetNativeArray(2, angles, 3);
-	return 0;
+any Mock_FindEntityByClassname(RunnerCall call) {
+	return -1;
+}
+
+public void OnTestBoot(const char[] test) {
+	Runner.MockNative("FindEntityByClassname", Mock_FindEntityByClassname);
 }
 ```
+
+- A native that a plugin of the run creates with `CreateNative` is kept: the stand-ins are made
+  once every plugin given on the command line ran its `AskPluginLoad2`, and only for natives
+  nobody provides by then.
+- Natives of the plugin's optional extensions and plugins get no stand-in: they stay unavailable,
+  as on a server without them.
+- A plugin loaded later, with `sm plugins load`, gets no stand-ins: give it on the command line.
+- A real extension of the same name in the sandbox (stock, `--extensions` or `--extension`)
+  stops smrunner with an error, since the stand-in would hide it.
 
 See [Limits](limits.md#extensions) for which extensions load.
 

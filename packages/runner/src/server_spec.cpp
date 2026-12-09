@@ -22,6 +22,7 @@ static ServerSpec FromOptions(const Options& options, SandboxRoot root) {
 	spec.root = std::move(root);
 	spec.extensionDirs = options.extensionDirs;
 	spec.extensionFiles = options.extensionFiles;
+	spec.providedExtensions = options.providedExtensions;
 	spec.files = options.files;
 	spec.map = options.map;
 	spec.maps = options.maps;

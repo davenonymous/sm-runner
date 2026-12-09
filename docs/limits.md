@@ -41,12 +41,13 @@ Top Menus extensions unchanged, and every sandbox has them (see
 SteamWorks, and every other extension that needs the engine. Metamod:Source plugins do not load
 either.
 
-A plugin that *requires* such an extension fails to load (`plugin my-plugin.smx (evicted)`).
-
-**Workaround:** compile the plugin with the extension optional (`#undef REQUIRE_EXTENSIONS` before
-the include), and let the test plugin provide the few natives the plugin calls with
-`CreateNative` in its `AskPluginLoad2`. An example is in
-[Hooks and mocks](hooks-and-mocks.md#providing-a-native-nobody-provides). For SteamWorks, use the
+A plugin that *requires* such an extension fails to load (`plugin my-plugin.smx (evicted)`),
+unless smrunner stands in for the extension with `--provide-extension NAME`; the test plugin then
+provides the natives the plugin calls with `CreateNative` or mocks. See
+[Providing an extension nobody can load](hooks-and-mocks.md#providing-an-extension-nobody-can-load).
+A plugin that uses the extension optionally (`#undef REQUIRE_EXTENSIONS` before the include) needs
+no stand-in, only the natives (see
+[Hooks and mocks](hooks-and-mocks.md#providing-a-native-nobody-provides)). For SteamWorks, use the
 [stand-in](steamworks.md).
 
 The stock extensions differ from a server in two points:

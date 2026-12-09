@@ -1,10 +1,12 @@
 // Copyright 2026 davenonymous
 #include "options.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include <algorithm>
 #include <functional>
 #include <map>
 
@@ -41,6 +43,9 @@ static const char kUsage[] =
 	"      --without-extension NAME  leave out a stock extension (regex,\n"
 	"                           geoip, dbi.sqlite, clientprefs, topmenus;\n"
 	"                           repeatable)\n"
+	"      --provide-extension NAME  stand in for the extension NAME.ext, so\n"
+	"                           that plugins requiring it load; its natives\n"
+	"                           throw unless created or mocked (repeatable)\n"
 	"  -f, --file SRC=DEST      copy a file or folder to DEST, relative to the\n"
 	"                           game folder (tf/)\n"
 	"  -c, --cvar NAME=VALUE    set a cvar before SourceMod starts, or as soon\n"
@@ -121,6 +126,17 @@ static int ParseInt(const char* option, const std::string& value, int min, int m
 	return static_cast<int>(parsed);
 }
 
+// An extension's name as its file has it without ".ext.so", such as "sdktools".
+static std::string ParseExtensionName(const char* option, const std::string& value) {
+	bool isName = !value.empty() && std::all_of(value.begin(), value.end(), [](char c) {
+		return isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '-' || c == '.';
+	});
+	if (!isName) {
+		UsageError("%s needs an extension name of letters, digits, _, - and ., such as sdktools", option);
+	}
+	return value;
+}
+
 Options ParseOptions(int argc, char** argv) {
 	Options options;
 	if (argc < 2) {
@@ -156,6 +172,9 @@ Options ParseOptions(int argc, char** argv) {
 		{"--extensions", {true, [&](const std::string& v) { options.extensionDirs.push_back(v); }}},
 		{"--extension", {true, [&](const std::string& v) { options.extensionFiles.push_back(v); }}},
 		{"--without-extension", {true, [&](const std::string& v) { options.withoutExtensions.push_back(v); }}},
+		{"--provide-extension", {true, [&](const std::string& v) {
+			 options.providedExtensions.push_back(ParseExtensionName("--provide-extension", v));
+		 }}},
 		{"--file", {true, [&](const std::string& v) { options.files.push_back(SplitPair("--file", v)); }}},
 		{"--cvar", {true, [&](const std::string& v) { options.cvars.push_back(SplitPair("--cvar", v)); }}},
 		{"--core", {true, [&](const std::string& v) { options.coreConfig.push_back(SplitPair("--core", v)); }}},

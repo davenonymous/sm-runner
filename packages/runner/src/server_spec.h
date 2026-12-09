@@ -20,6 +20,7 @@ struct ServerSpec {
 	std::vector<std::string> plugins;                  // in load order; a test's plugin first
 	std::vector<std::string> extensionDirs;
 	std::vector<std::string> extensionFiles;
+	std::vector<std::string> providedExtensions;       // extension names smrunner stands in for
 	std::vector<std::pair<std::string, std::string>> files;     // source, destination below tf/
 	std::string map;
 	std::vector<std::string> maps;                     // maps that exist besides the current one
