@@ -91,8 +91,8 @@ it from the [releases page](https://github.com/davenonymous/sm-runner/releases),
 Check it, then unpack the archive anywhere:
 
 ```sh
-sha256sum -c smrunner-v0.1.0-linux.tar.gz.sha256
-tar -xzf smrunner-v0.1.0-linux.tar.gz -C /opt
+sha256sum -c smrunner-v0.2.0-linux.tar.gz.sha256
+tar -xzf smrunner-v0.2.0-linux.tar.gz -C /opt
 /opt/smrunner/bin/smrunner --version
 ```
 

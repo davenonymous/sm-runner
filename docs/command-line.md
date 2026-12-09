@@ -47,7 +47,7 @@ test_readyup.smx Test_MinimumPlayersComeFromTheCvar
 ```
 
 `--version` prints the versions of smrunner, SourceMod and the SourcePawn API, for example
-`smrunner 0.1.0 (SourceMod 1.12.0-manual, SourcePawn API 16)`.
+`smrunner 0.2.0 (SourceMod 1.12.0-manual, SourcePawn API 16)`.
 
 ## Server options
 
